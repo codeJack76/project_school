@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Subject {
+  SubjectID      Int        @id @default(autoincrement())
+  Name           String
+  Category       String
+  Strand         String?
+  EducationStage String
+  Materials      Material[]
+}
+
+model Material {
+  ItemID           Int                 @id @default(autoincrement())
+  ItemName         String
+  Category         String
+  GradeLevel       Int
+  SubjectID        Int
+  Unit             Int
+  PublisherSource  String?
+  FundingSource    String?
+  DateAcquired     DateTime
+  CompletedRecords CompletedIssuance[]
+  Issuances        Issuance[]
+  Subject          Subject             @relation(fields: [SubjectID], references: [SubjectID])
+}
+
+model School {
+  SchoolID         Int                 @id @default(autoincrement())
+  SchoolName       String
+  SchoolType       String
+  Municipality     String
+  CongDist         Int
+  Zone             String
+  CompletedRecords CompletedIssuance[]
+  Issuances        Issuance[]
+}
+
+model Issuance {
+  IssueID        Int      @id @default(autoincrement())
+  DateIssued     DateTime
+  SchoolID       Int
+  ItemID         Int
+  QuantityIssued Int
+  Material       Material @relation(fields: [ItemID], references: [ItemID])
+  School         School   @relation(fields: [SchoolID], references: [SchoolID])
+}
+
+model CompletedIssuance {
+  CompletedID     Int      @id @default(autoincrement())
+  OriginalIssueID Int
+  DateIssued      DateTime
+  DateDelivered   DateTime
+  SchoolID        Int
+  ItemID          Int
+  QuantityIssued  Int
+  Material        Material @relation(fields: [ItemID], references: [ItemID])
+  School          School   @relation(fields: [SchoolID], references: [SchoolID])
+}
+
+model user {
+  userID   Int    @id @default(autoincrement())
+  username String
+  password String
+}
